@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แจ้งโอนเงิน - คำสั่งวาดราง Wire Duct (WD.lsp)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px 14px;
+      background: #fefce8;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border: 1px solid #fef08a;
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 6px;
+      text-align: center;
+      color: #111827;
+    }
+    .price-badge {
+      display: table;
+      margin: 0 auto 18px;
+      background: #fef08a;
+      color: #854d0e;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+    }
+    .bank-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .bank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .acc-no {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #15803d;
+      letter-spacing: 0.5px;
+    }
+    .copy-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .copy-btn:active { opacity: 0.85; }
+    .qr-wrap {
+      text-align: center;
+      margin-top: 12px;
+    }
+    .qr-wrap img {
+      max-width: 200px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin: 12px 0 6px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+    #preview {
+      display: none;
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      background: #eab308;
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:disabled {
+      background: #d1d5db;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+    .status-box {
+      display: none;
+      text-align: center;
+      padding: 20px 10px;
+    }
+    .status-box h2 { color: #15803d; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="formSection">
+      <h1>คำสั่งวาดราง Wire Duct (WD.lsp)</h1>
+      <div class="price-badge">สนับสนุนค่าข้าว 59 บาท</div>
+
+      <div class="bank-box">
+        <div>🏦 <strong>ธนาคารกสิกรไทย (KBank)</strong></div>
+        <div class="bank-row" style="margin: 4px 0;">
+          <span class="acc-no" id="accNo">109-3-80029-6</span>
+          <button type="button" class="copy-btn" onclick="copyAcc()">คัดลอกเลขบัญชี</button>
+        </div>
+        <div>👤 ชื่อบัญชี: <strong>นาย ศศิวรรธน์ งิมสันเทียะ</strong></div>
+
+        <!-- ถ้าอยากใส่รูป QR Code ให้วางไฟล์ qr.jpg ไว้โฟลเดอร์เดียวกับ index.html แล้วเอาคอมเมนต์ด้านล่างออก -->
+        <!--
+        <div class="qr-wrap">
+          <img src="qr.jpg" alt="QR Code โอนเงิน">
+        </div>
+        -->
+      </div>
+
+      <form id="orderForm">
+        <label for="name">ชื่อ หรือ ชื่อ Facebook</label>
+        <input type="text" id="name" placeholder="เช่น สมชาย (FB: Somchai)" required>
+
+        <label for="email">อีเมลสำหรับรับไฟล์ (รับได้ทุกอีเมล)</label>
+        <input type="email" id="email" placeholder="example@gmail.com" required>
+        <div class="hint">* กรุณาตรวจสอบตัวสะกดให้ถูกต้อง ไฟล์ WD.lsp และคู่มือจะถูกส่งเข้าอีเมลนี้</div>
+
+        <label for="slip">แนบรูปสลิปโอนเงิน</label>
+        <input type="file" id="slip" accept="image/*" required>
+        <img id="preview" alt="ตัวอย่างสลิป">
+
+        <button type="submit" class="submit-btn" id="submitBtn">ส่งสลิปและแจ้งรับไฟล์</button>
+      </form>
+    </div>
+
+    <div id="successSection" class="status-box">
+      <h2>✅ ส่งข้อมูลเรียบร้อยแล้ว!</h2>
+      <p>ขอบคุณที่อุดหนุนครับ เมื่อตรวจสอบยอดเงินเรียบร้อย ระบบจะส่งไฟล์ <strong>WD.lsp พร้อมคู่มือ</strong> ไปยังอีเมลของคุณทันที</p>
+      <p class="hint">หากไม่ได้รับภายใน 24 ชม. ลองเช็กในกล่องจดหมายขยะ (Spam) หรือทักแชทสอบถามได้เลยครับ</p>
+    </div>
+  </div>
+
+  <script>
+    // วาง Web App URL ที่ได้จากการ Deploy Google Apps Script ตรงนี้
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwq1ucGF59GXgmof-NeeE80Y7BRuhp-9P8XF7vCKtrNC2uTaUk4z9vPPMVfpniGocVt/exec';
+
+    let compressedBase64 = '';
+
+    function copyAcc() {
+      navigator.clipboard.writeText('1093800296').then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = 'คัดลอกแล้ว!';
+        setTimeout(() => btn.textContent = 'คัดลอกเลขบัญชี', 2000);
+      });
+    }
+
+    // ย่อขนาดรูปสลิปก่อนส่ง เพื่อให้อัปโหลดไวและไม่ติดข้อจำกัดขนาดไฟล์
+    document.getElementById('slip').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (event) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxWidth = 1000;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          compressedBase64 = dataUrl.split(',')[1];
+
+          const preview = document.getElementById('preview');
+          preview.src = dataUrl;
+          preview.style.display = 'block';
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!compressedBase64) {
+        alert('กรุณาแนบรูปสลิปโอนเงินก่อนครับ');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่งข้อมูล...';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        slipBase64: compressedBase64,
+        slipMimeType: 'image/jpeg'
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          document.getElementById('formSection').style.display = 'none';
+          document.getElementById('successSection').style.display = 'block';
+        } else {
+          throw new Error(result.message || 'ส่งข้อมูลไม่สำเร็จ');
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาด: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'ส่งสลิปและแจ้งรับไฟล์';
+      }
+    });
+  </script>
+</body>
+</html>
